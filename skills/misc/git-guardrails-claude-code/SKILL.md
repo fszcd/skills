@@ -27,6 +27,14 @@ Ask the user: install for **this project only** (`.claude/settings.json`) or **a
 
 The bundled script is at: [scripts/block-dangerous-git.sh](scripts/block-dangerous-git.sh)
 
+Verify that `jq` is installed before copying the hook:
+
+```bash
+command -v jq
+```
+
+If this command fails, stop and tell the user that the hook requires `jq`. The hook blocks commands when it cannot parse its input, but installing it without its runtime dependency would block every Bash command.
+
 Copy it to the target location based on scope:
 
 - **Project**: `.claude/hooks/block-dangerous-git.sh`
@@ -93,3 +101,11 @@ echo '{"tool_input":{"command":"git push origin main"}}' | <path-to-script>
 ```
 
 Should exit with code 2 and print a BLOCKED message to stderr.
+
+Also verify a command with a Git global option, since the hook must resolve the subcommand after those options:
+
+```bash
+echo '{"tool_input":{"command":"git -C /tmp push origin main"}}' | <path-to-script>
+```
+
+This should also exit with code 2 and print a BLOCKED message to stderr.
